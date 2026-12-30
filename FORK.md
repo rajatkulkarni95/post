@@ -34,6 +34,30 @@ Rune's native titlebar API and reserves a dedicated drag band at the top of the 
 Verified on macOS (Apple Silicon): both `postd` and `post` build clean with
 `cargo build --release` and the app runs with the traffic lights clear of the UI.
 
+### EML-33: Post app improvements (five subtasks)
+
+All five subtasks of the EML-33 improvement list are implemented, each in its own commit:
+
+- **EML-34 — ⌘ instead of Ctrl on macOS.** Rune reports the primary modifier as `Mods::cmd`
+  everywhere, so shortcuts already answered to either key; the labels now name the modifier
+  for the platform (`keys::show_key` / `mod_word`, applied in `keycap`, `keycap_plain`, the
+  composer strip, send button, context menus, Settings blurbs, README).
+- **EML-35 — accounts as workspaces.** A narrow stamp strip on the far left
+  (`views_inbox::workspace_strip`, `STRIP_W = 52pt`) holds All inboxes plus one stamp button
+  per account — active ring, unread dots, click to switch scope, right-click for the account
+  menu. The Accounts list below the rail's mailbox actions is removed; `rail_width()` now
+  means the whole left chrome so all layout math follows.
+- **EML-37 — subtler background.** The envelope-lining pattern's tint/print intensities are
+  roughly halved (frame and pocket tiles) and the paper grain softened; values in
+  `state.rs::ensure_tiles_built`.
+- **EML-38 — custom themes from two colors + contrast logic.** `ThemeMode::Custom` derives a
+  full theme from a base (stock) and an accent (ink seed): `theme::derive` walks primary ink
+  to >= 7:1 contrast (WCAG AAA), secondary to >= 4.5:1, tertiary to >= 3:1. Settings >
+  Appearance gains a Custom segment plus base/accent swatch rows, live and keyboard
+  accessible.
+- **EML-39 — motion setting.** Settings > Appearance gains a Motion row (Full / Reduced)
+  wired to Rune's `cx.reduced_motion`; off follows the system's reduce-motion preference.
+
 ## Tracking upstream
 
 The full upstream git history is preserved; fork commits sit on top of it. To merge new
