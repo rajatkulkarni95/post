@@ -59,18 +59,22 @@ fn ensure_contrast(c: Color, bg: Color, target: Color, want: f32) -> Color {
     out
 }
 
-/// A full theme derived from two colors: `base` (the window stock) and `accent` (the ink the
-/// words read in). The contrast logic keeps every text role readable on the stock it sits on:
-/// primary ink is walked to >= 7:1 (WCAG AAA), secondary to >= 4.5:1 (AA), tertiary to >= 3:1,
-/// each toward white on a dark base and toward black on a light one. Panels lift off the stock
-/// the way the built-in themes do, and hairlines/washes stay alphas of the ink.
+/// A full theme derived from two colors: `base` (the window stock) and `accent` (a tint for the
+/// text). Text stays near-neutral like the built-in themes — the accent only tints it slightly —
+/// because a fully saturated ink makes every word the same hue and reads as unreadable. Light
+/// vs dark picks whichever of white/black text contrasts better with the base, and the contrast
+/// logic then guarantees the ramp: primary >= 7:1 (WCAG AAA), secondary >= 4.5:1 (AA),
+/// tertiary >= 3:1, walking toward the chosen text color. Panels lift off the stock the way the
+/// built-in themes do, and hairlines/washes stay alphas of the ink.
 pub fn derive(base: Color, accent: Color) -> Th {
-    let dark = base.luminance() < 0.18;
     let (white, black) = (hex("#FFFFFF"), hex("#000000"));
+    // Light text on a dark base, or dark text on a light one — whichever contrasts better.
+    let dark = contrast(white, base) >= contrast(black, base);
     let toward = if dark { white } else { black };
     let stock = base;
     let sheet = stock.mix(white, if dark { 0.08 } else { 0.55 });
-    let ink = ensure_contrast(accent, stock, toward, 7.0);
+    let neutral_ink = if dark { hex("#ECEAE4") } else { hex("#17181C") };
+    let ink = ensure_contrast(neutral_ink.mix(accent, 0.22), stock, toward, 7.0);
     let ink2 = ensure_contrast(ink.mix(stock, 0.30), stock, ink, 4.5);
     let ink3 = ensure_contrast(ink.mix(stock, 0.52), stock, ink, 3.0);
     let ink4 = ink.mix(stock, 0.70);

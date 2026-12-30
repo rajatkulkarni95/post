@@ -980,36 +980,43 @@ pub fn view_settings(s: &State, th: Th) -> El {
             let mut appearance = col()
                 .max_w(560.0)
                 .child(text("Appearance").font(serif(26.0, 500.0, 32.0)).color(th.ink).pb(8.0))
-                .child(setting_row(0, "Theme", "Cool enamel light, warm charcoal tweed dark, or follow system", theme_seg))
-                .child(setting_row(1, "Default message view", "Render HTML emails in-app via Blitz by default, or clean Source Serif 4", view_seg))
-                .child(setting_row(2, "List density", "Row height in the inbox list", dens_seg))
-                .child(setting_row(3, "Right-hand peek pane", "Show the live email preview beside the inbox list (drag divider to resize)", peek_seg))
-                .child(setting_row(4, "Saved peek widths", "Remembered separately for half-screen and Super+Alt+F full-width", reset_widths))
+                .child(setting_row(0, "Theme", "Cool enamel light, warm charcoal tweed dark, or follow system", theme_seg));
+
+            // The custom theme's two colors nest directly under Theme, indented so they read
+            // as its options rather than separate settings.
+            if matches!(s.prefs.theme, ThemeMode::Custom) {
+                appearance = appearance.child(
+                    col()
+                        .pl(18.0)
+                        .border_sides([0.0, 1.0, 0.0, 0.0], th.line)
+                        .child(swatches(1, "Custom base", "The window stock color; light or dark is derived from it", crate::theme::CUSTOM_BASES, s.prefs.custom_base.clone(), true))
+                        .child(swatches(2, "Custom accent", "Tints the text slightly; contrast logic keeps every role readable", crate::theme::CUSTOM_ACCENTS, s.prefs.custom_accent.clone(), false)),
+                );
+            }
+
+            appearance
+                .child(setting_row(3, "Default message view", "Render HTML emails in-app via Blitz by default, or clean Source Serif 4", view_seg))
+                .child(setting_row(4, "List density", "Row height in the inbox list", dens_seg))
+                .child(setting_row(5, "Right-hand peek pane", "Show the live email preview beside the inbox list (drag divider to resize)", peek_seg))
+                .child(setting_row(6, "Saved peek widths", "Remembered separately for half-screen and Super+Alt+F full-width", reset_widths))
                 .child(setting_row(
-                    5,
+                    7,
                     "Remote images",
                     "Fetch external images in HTML emails, or block them to prevent tracking pixels",
                     images_seg,
                 ))
                 .child(setting_row(
-                    6,
+                    8,
                     "NSFW mail",
                     "Out of every list, search and notification until Shift H; again puts it away",
                     nsfw_seg,
                 ))
                 .child(setting_row(
-                    7,
+                    9,
                     "Motion",
                     "Full animations, or reduced: travel jumps and brief fades. Off follows the system's reduce-motion setting",
                     motion_seg,
-                ));
-
-            if matches!(s.prefs.theme, ThemeMode::Custom) {
-                appearance = appearance
-                    .child(swatches(8, "Custom base", "The window stock color; light or dark is derived from it", crate::theme::CUSTOM_BASES, s.prefs.custom_base.clone(), true))
-                    .child(swatches(9, "Custom accent", "Seeds the text ink; contrast logic walks it to a readable ratio on the base", crate::theme::CUSTOM_ACCENTS, s.prefs.custom_accent.clone(), false));
-            }
-            appearance
+                ))
         }
         SettingsTab::Accounts => {
             let mut list = col()

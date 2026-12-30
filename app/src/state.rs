@@ -1296,72 +1296,82 @@ impl State {
         use crate::settings::{Step, step_choice};
         let press = step == Step::Press;
         match self.settings_tab {
-            SettingsTab::Appearance => match self.settings_row {
-                0 => {
-                    let all = [ThemeMode::System, ThemeMode::Light, ThemeMode::Dark, ThemeMode::Custom];
-                    let cur = all.iter().position(|t| *t == self.prefs.theme).unwrap_or(0);
-                    self.set_theme(all[step_choice(cur, all.len(), step)]);
-                }
-                1 => {
-                    let all = [DefaultView::Html, DefaultView::Plain];
-                    let cur = all.iter().position(|t| *t == self.prefs.default_view).unwrap_or(0);
-                    self.set_default_view(all[step_choice(cur, all.len(), step)]);
-                }
-                2 => {
-                    let all = [Density::Comfortable, Density::Compact];
-                    let cur = all.iter().position(|t| *t == self.prefs.density).unwrap_or(0);
-                    self.set_density(all[step_choice(cur, all.len(), step)]);
-                }
-                3 => {
-                    // shown is the first choice, hidden the second
-                    let want = step_choice(if self.prefs.show_peek { 0 } else { 1 }, 2, step) == 0;
-                    if want != self.prefs.show_peek {
-                        self.toggle_peek();
+            SettingsTab::Appearance => {
+                // Visible rows map to logical rows: 0 Theme, 1-2 the custom colors (only while
+                // Custom is on, nested under Theme), then 3..9 the rest in display order.
+                let custom = matches!(self.prefs.theme, ThemeMode::Custom);
+                let row = if custom || self.settings_row == 0 {
+                    self.settings_row
+                } else {
+                    self.settings_row + 2
+                };
+                match row {
+                    0 => {
+                        let all = [ThemeMode::System, ThemeMode::Light, ThemeMode::Dark, ThemeMode::Custom];
+                        let cur = all.iter().position(|t| *t == self.prefs.theme).unwrap_or(0);
+                        self.set_theme(all[step_choice(cur, all.len(), step)]);
                     }
-                }
-                4 if press => {
-                    self.prefs.peek_width_half = 390.0;
-                    self.prefs.peek_width_full = 540.0;
-                    self.prefs.save();
-                    self.show_toast("Reset peek widths", 1.8);
-                }
-                5 => {
-                    let want = step_choice(if self.prefs.load_remote_images { 0 } else { 1 }, 2, step) == 0;
-                    if want != self.prefs.load_remote_images {
-                        self.set_load_remote_images(want);
+                    1 => {
+                        // custom theme base: step through the preset stocks
+                        let all = crate::theme::CUSTOM_BASES;
+                        let cur = all.iter().position(|c| *c == self.prefs.custom_base).unwrap_or(0);
+                        let next = all[step_choice(cur, all.len(), step)];
+                        let accent = self.prefs.custom_accent.clone();
+                        self.set_custom_colors(next, &accent);
                     }
-                }
-                6 => {
-                    let want = step_choice(if self.prefs.hide_nsfw { 1 } else { 0 }, 2, step) == 1;
-                    if want != self.prefs.hide_nsfw {
-                        self.set_hide_nsfw(want);
+                    2 => {
+                        // custom theme accent: step through the preset tints
+                        let all = crate::theme::CUSTOM_ACCENTS;
+                        let cur = all.iter().position(|c| *c == self.prefs.custom_accent).unwrap_or(0);
+                        let next = all[step_choice(cur, all.len(), step)];
+                        let base = self.prefs.custom_base.clone();
+                        self.set_custom_colors(&base, next);
                     }
-                }
-                7 => {
-                    // full is the first choice, reduced the second
-                    let want = step_choice(if self.prefs.reduce_motion { 1 } else { 0 }, 2, step) == 1;
-                    if want != self.prefs.reduce_motion {
-                        self.set_reduce_motion(want);
+                    3 => {
+                        let all = [DefaultView::Html, DefaultView::Plain];
+                        let cur = all.iter().position(|t| *t == self.prefs.default_view).unwrap_or(0);
+                        self.set_default_view(all[step_choice(cur, all.len(), step)]);
                     }
+                    4 => {
+                        let all = [Density::Comfortable, Density::Compact];
+                        let cur = all.iter().position(|t| *t == self.prefs.density).unwrap_or(0);
+                        self.set_density(all[step_choice(cur, all.len(), step)]);
+                    }
+                    5 => {
+                        // shown is the first choice, hidden the second
+                        let want = step_choice(if self.prefs.show_peek { 0 } else { 1 }, 2, step) == 0;
+                        if want != self.prefs.show_peek {
+                            self.toggle_peek();
+                        }
+                    }
+                    6 if press => {
+                        self.prefs.peek_width_half = 390.0;
+                        self.prefs.peek_width_full = 540.0;
+                        self.prefs.save();
+                        self.show_toast("Reset peek widths", 1.8);
+                    }
+                    7 => {
+                        let want = step_choice(if self.prefs.load_remote_images { 0 } else { 1 }, 2, step) == 0;
+                        if want != self.prefs.load_remote_images {
+                            self.set_load_remote_images(want);
+                        }
+                    }
+                    8 => {
+                        let want = step_choice(if self.prefs.hide_nsfw { 1 } else { 0 }, 2, step) == 1;
+                        if want != self.prefs.hide_nsfw {
+                            self.set_hide_nsfw(want);
+                        }
+                    }
+                    9 => {
+                        // full is the first choice, reduced the second
+                        let want = step_choice(if self.prefs.reduce_motion { 1 } else { 0 }, 2, step) == 1;
+                        if want != self.prefs.reduce_motion {
+                            self.set_reduce_motion(want);
+                        }
+                    }
+                    _ => {}
                 }
-                8 => {
-                    // custom theme base: step through the preset stocks
-                    let all = crate::theme::CUSTOM_BASES;
-                    let cur = all.iter().position(|c| *c == self.prefs.custom_base).unwrap_or(0);
-                    let next = all[step_choice(cur, all.len(), step)];
-                    let accent = self.prefs.custom_accent.clone();
-                    self.set_custom_colors(next, &accent);
-                }
-                9 => {
-                    // custom theme accent: step through the preset inks
-                    let all = crate::theme::CUSTOM_ACCENTS;
-                    let cur = all.iter().position(|c| *c == self.prefs.custom_accent).unwrap_or(0);
-                    let next = all[step_choice(cur, all.len(), step)];
-                    let base = self.prefs.custom_base.clone();
-                    self.set_custom_colors(&base, next);
-                }
-                _ => {}
-            },
+            }
             SettingsTab::Accounts if press => self.sync_now(false),
             SettingsTab::Accounts | SettingsTab::Shortcuts => {}
             _ => {
