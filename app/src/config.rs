@@ -127,10 +127,16 @@ impl Prefs {
 
     pub fn load() -> Self {
         let p = Self::path();
-        std::fs::read_to_string(&p)
+        let mut prefs: Self = std::fs::read_to_string(&p)
             .ok()
             .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or_default()
+            .unwrap_or_default();
+        // EML-38 parked: the custom theme is commented out, so a saved Custom selection
+        // falls back to the built-in dark theme instead of activating the parked code.
+        if prefs.theme == ThemeMode::Custom {
+            prefs.theme = ThemeMode::Dark;
+        }
+        prefs
     }
 
     pub fn save(&self) {

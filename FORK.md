@@ -50,11 +50,12 @@ All five subtasks of the EML-33 improvement list are implemented, each in its ow
 - **EML-37 — subtler background.** The envelope-lining pattern's tint/print intensities are
   roughly halved (frame and pocket tiles) and the paper grain softened; values in
   `state.rs::ensure_tiles_built`.
-- **EML-38 — custom themes from two colors + contrast logic.** `ThemeMode::Custom` derives a
-  full theme from a base (stock) and an accent (ink seed): `theme::derive` walks primary ink
-  to >= 7:1 contrast (WCAG AAA), secondary to >= 4.5:1, tertiary to >= 3:1. Settings >
-  Appearance gains a Custom segment plus base/accent swatch rows, live and keyboard
-  accessible.
+- **EML-38 — custom themes from two colors + contrast logic — PARKED (commented out).**
+  Implemented and then disabled at the maintainer's request: the UI entry points (Custom
+  segment, swatch rows, keyboard rows) are commented out in `views_overlays.rs`/`state.rs`,
+  `resolved_theme` falls back to built-in dark, and saved Custom prefs migrate to Dark on
+  load. The derivation code (`theme::derive`, `contrast`, preset lists) is kept intact and
+  marked `EML-38 PARKED` for easy restoration — uncomment the marked blocks to re-enable.
 - **EML-39 — motion setting.** Settings > Appearance gains a Motion row (Full / Reduced)
   wired to Rune's `cx.reduced_motion`; off follows the system's reduce-motion preference.
 

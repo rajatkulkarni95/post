@@ -879,8 +879,9 @@ pub fn view_settings(s: &State, th: Th) -> El {
                 .fill(th.ink.alpha(if th.dark { 0.07 } else { 0.05 }))
                 .child(seg_btn("System", s.prefs.theme == ThemeMode::System, Box::new(|st| st.set_theme(ThemeMode::System))))
                 .child(seg_btn("Light", s.prefs.theme == ThemeMode::Light, Box::new(|st| st.set_theme(ThemeMode::Light))))
-                .child(seg_btn("Dark", s.prefs.theme == ThemeMode::Dark, Box::new(|st| st.set_theme(ThemeMode::Dark))))
-                .child(seg_btn("Custom", s.prefs.theme == ThemeMode::Custom, Box::new(|st| st.set_theme(ThemeMode::Custom))));
+                .child(seg_btn("Dark", s.prefs.theme == ThemeMode::Dark, Box::new(|st| st.set_theme(ThemeMode::Dark))));
+                // EML-38 parked (commented out at the maintainer's request):
+                // .child(seg_btn("Custom", s.prefs.theme == ThemeMode::Custom, Box::new(|st| st.set_theme(ThemeMode::Custom))))
 
             let view_seg = row()
                 .padding(3.0)
@@ -952,70 +953,70 @@ pub fn view_settings(s: &State, th: Th) -> El {
                     .color(th.ink2),
                 );
 
-            // EML-38: two colors in, a full readable theme out. Base sets the stock, accent
-            // seeds the ink; contrast logic walks every text role to a readable ratio.
-            let swatches = |row_idx: usize, title: &'static str, desc: &'static str, presets: &'static [&'static str], current: String, is_base: bool| {
-                let mut strip = row().gap(6.0).items_center();
-                for preset in presets {
-                    let on = *preset == current;
-                    let base = *preset;
-                    let accent = s.prefs.custom_accent.clone();
-                    let base_cur = s.prefs.custom_base.clone();
-                    strip = strip.child(
-                        el()
-                            .size(22.0, 22.0)
-                            .radius(6.0)
-                            .fill(crate::theme::hex(preset))
-                            .border(if on { 2.0 } else { 1.0 }, if on { th.ink } else { th.edge })
-                            .hover_fill(crate::theme::hex(preset).mix(th.ink, 0.15))
-                            .on_press(move |st: &mut State| {
-                                if is_base {
-                                    st.set_custom_colors(base, &accent);
-                                } else {
-                                    st.set_custom_colors(&base_cur, base);
-                                }
-                            }),
-                    );
-                }
-                setting_row(row_idx, title, desc, strip)
-            };
+            // EML-38 parked: the custom-theme swatch picker, kept for restoration.
+            //             // EML-38: two colors in, a full readable theme out. Base sets the stock, accent
+            //             // seeds the ink; contrast logic walks every text role to a readable ratio.
+            //             let swatches = |row_idx: usize, title: &'static str, desc: &'static str, presets: &'static [&'static str], current: String, is_base: bool| {
+            //                 let mut strip = row().gap(6.0).items_center();
+            //                 for preset in presets {
+            //                     let on = *preset == current;
+            //                     let base = *preset;
+            //                     let accent = s.prefs.custom_accent.clone();
+            //                     let base_cur = s.prefs.custom_base.clone();
+            //                     strip = strip.child(
+            //                         el()
+            //                             .size(22.0, 22.0)
+            //                             .radius(6.0)
+            //                             .fill(crate::theme::hex(preset))
+            //                             .border(if on { 2.0 } else { 1.0 }, if on { th.ink } else { th.edge })
+            //                             .hover_fill(crate::theme::hex(preset).mix(th.ink, 0.15))
+            //                             .on_press(move |st: &mut State| {
+            //                                 if is_base {
+            //                                     st.set_custom_colors(base, &accent);
+            //                                 } else {
+            //                                     st.set_custom_colors(&base_cur, base);
+            //                                 }
+            //                             }),
+            //                     );
+            //                 }
+            //                 setting_row(row_idx, title, desc, strip)
+            //             };
 
-            let mut appearance = col()
+            let appearance = col()
                 .max_w(560.0)
                 .child(text("Appearance").font(serif(26.0, 500.0, 32.0)).color(th.ink).pb(8.0))
                 .child(setting_row(0, "Theme", "Cool enamel light, warm charcoal tweed dark, or follow system", theme_seg));
 
-            // The custom theme's two colors nest directly under Theme, indented so they read
-            // as its options rather than separate settings.
-            if matches!(s.prefs.theme, ThemeMode::Custom) {
-                appearance = appearance.child(
-                    col()
-                        .pl(18.0)
-                        .border_sides([0.0, 1.0, 0.0, 0.0], th.line)
-                        .child(swatches(1, "Custom base", "The window stock color; light or dark is derived from it", crate::theme::CUSTOM_BASES, s.prefs.custom_base.clone(), true))
-                        .child(swatches(2, "Custom accent", "Tints the text slightly; contrast logic keeps every role readable", crate::theme::CUSTOM_ACCENTS, s.prefs.custom_accent.clone(), false)),
-                );
-            }
+            // EML-38 parked: the custom base/accent rows (nested under Theme) are commented out.
+            // if matches!(s.prefs.theme, ThemeMode::Custom) {
+            //     appearance = appearance.child(
+            //         col()
+            //             .pl(18.0)
+            //             .border_sides([0.0, 1.0, 0.0, 0.0], th.line)
+            //             .child(swatches(1, "Custom base", "The window stock color; light or dark is derived from it", crate::theme::CUSTOM_BASES, s.prefs.custom_base.clone(), true))
+            //             .child(swatches(2, "Custom accent", "Tints the text slightly; contrast logic keeps every role readable", crate::theme::CUSTOM_ACCENTS, s.prefs.custom_accent.clone(), false)),
+            //     );
+            // }
 
             appearance
-                .child(setting_row(3, "Default message view", "Render HTML emails in-app via Blitz by default, or clean Source Serif 4", view_seg))
-                .child(setting_row(4, "List density", "Row height in the inbox list", dens_seg))
-                .child(setting_row(5, "Right-hand peek pane", "Show the live email preview beside the inbox list (drag divider to resize)", peek_seg))
-                .child(setting_row(6, "Saved peek widths", "Remembered separately for half-screen and Super+Alt+F full-width", reset_widths))
+                .child(setting_row(1, "Default message view", "Render HTML emails in-app via Blitz by default, or clean Source Serif 4", view_seg))
+                .child(setting_row(2, "List density", "Row height in the inbox list", dens_seg))
+                .child(setting_row(3, "Right-hand peek pane", "Show the live email preview beside the inbox list (drag divider to resize)", peek_seg))
+                .child(setting_row(4, "Saved peek widths", "Remembered separately for half-screen and Super+Alt+F full-width", reset_widths))
                 .child(setting_row(
-                    7,
+                    5,
                     "Remote images",
                     "Fetch external images in HTML emails, or block them to prevent tracking pixels",
                     images_seg,
                 ))
                 .child(setting_row(
-                    8,
+                    6,
                     "NSFW mail",
                     "Out of every list, search and notification until Shift H; again puts it away",
                     nsfw_seg,
                 ))
                 .child(setting_row(
-                    9,
+                    7,
                     "Motion",
                     "Full animations, or reduced: travel jumps and brief fades. Off follows the system's reduce-motion setting",
                     motion_seg,

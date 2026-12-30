@@ -31,16 +31,19 @@ pub fn hex(s: &str) -> Color {
 }
 
 /// Preset base (stock) colors for the custom theme picker in Settings.
+#[allow(dead_code)] // parked (EML-38)
 pub const CUSTOM_BASES: &[&str] = &[
     "#1A1B26", "#0E0D0C", "#101B14", "#1F1420", "#0F1B2A", "#2A1A12", "#F5F5F3", "#F3EDE4",
 ];
 
 /// Preset accent colors the custom theme's ink derives from.
+#[allow(dead_code)] // parked (EML-38)
 pub const CUSTOM_ACCENTS: &[&str] = &[
     "#7AA2F7", "#E8EAF0", "#F7768E", "#9ECE6A", "#E0AF68", "#BB9AF7", "#FF9E64", "#17181C",
 ];
 
 /// WCAG contrast ratio between two opaque colors: 1 (identical) to 21 (black on white).
+#[allow(dead_code)] // parked (EML-38)
 pub fn contrast(a: Color, b: Color) -> f32 {
     let (la, lb) = (a.luminance(), b.luminance());
     let (hi, lo) = if la > lb { (la, lb) } else { (lb, la) };
@@ -48,6 +51,7 @@ pub fn contrast(a: Color, b: Color) -> f32 {
 }
 
 /// Walk `c` toward `target` in linear light until its contrast against `bg` reaches `want`.
+#[allow(dead_code)] // parked (EML-38)
 fn ensure_contrast(c: Color, bg: Color, target: Color, want: f32) -> Color {
     let mut out = c;
     for _ in 0..24 {
@@ -59,6 +63,10 @@ fn ensure_contrast(c: Color, bg: Color, target: Color, want: f32) -> Color {
     out
 }
 
+/// EML-38 PARKED (commented out of the UI at the maintainer's request): the functions below
+/// (contrast, ensure_contrast, derive, CUSTOM_BASES, CUSTOM_ACCENTS) are the custom-theme
+/// implementation, kept intact for restoration. Nothing calls them while the feature is parked.
+///
 /// A full theme derived from two colors: `base` (the window stock) and `accent` (a tint for the
 /// text). Text stays near-neutral like the built-in themes — the accent only tints it slightly —
 /// because a fully saturated ink makes every word the same hue and reads as unreadable. Light
@@ -66,6 +74,7 @@ fn ensure_contrast(c: Color, bg: Color, target: Color, want: f32) -> Color {
 /// logic then guarantees the ramp: primary >= 7:1 (WCAG AAA), secondary >= 4.5:1 (AA),
 /// tertiary >= 3:1, walking toward the chosen text color. Panels lift off the stock the way the
 /// built-in themes do, and hairlines/washes stay alphas of the ink.
+#[allow(dead_code)] // parked (EML-38)
 pub fn derive(base: Color, accent: Color) -> Th {
     let (white, black) = (hex("#FFFFFF"), hex("#000000"));
     // Light text on a dark base, or dark text on a light one — whichever contrasts better.
