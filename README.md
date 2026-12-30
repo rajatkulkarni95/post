@@ -8,7 +8,10 @@
 
 </div>
 
-Native GPU UI built in Rust on [Rune](https://github.com/anomalyco/rune), HTML emails rendered in pure Rust with [Blitz](https://github.com/DioxusLabs/blitz), and everything synced locally into SQLite FTS5 by `postd` — no Electron, no WebView! Linux only for now.
+> [!IMPORTANT]
+> **This is a fork.** The original project is [Tetraslam/post](https://github.com/Tetraslam/post) by **Shresht Bhowmick** — all credit for the app goes to the original author. This fork is maintained by [Rajat Kulkarni](https://github.com/rajatkulkarni95) and currently exists to make `post` work properly on macOS. See [FORK.md](FORK.md) for exactly what differs from upstream. Licensed MIT, same as the original — see [LICENSE](LICENSE).
+
+Native GPU UI built in Rust on [Rune](https://github.com/anomalyco/rune), HTML emails rendered in pure Rust with [Blitz](https://github.com/DioxusLabs/blitz), and everything synced locally into SQLite FTS5 by `postd` — no Electron, no WebView! Linux only for now (macOS works in this fork, see [FORK.md](FORK.md)).
 
 ## Try it
 

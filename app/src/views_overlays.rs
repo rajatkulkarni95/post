@@ -15,7 +15,7 @@ use rune::{Color, El, Key, ScrollSpec, col, el, row, text, text_input};
 
 // ───────────────────────────────────────────────────────────── dropdowns
 
-pub fn account_switcher_menu(s: &State, th: Th) -> El {
+pub fn account_switcher_menu(s: &State, th: Th, top: f32) -> El {
     let mut items = col().gap(2.0);
     let total_unread: i64 = s.status.accounts.iter().map(|a| a.unread_count).sum();
     let all_on = s.scope.is_none();
@@ -102,7 +102,7 @@ pub fn account_switcher_menu(s: &State, th: Th) -> El {
         .on_press(|st: &mut State| st.dropdown = None)
         .child(
             col()
-                .absolute(10.0, 56.0)
+                .absolute(10.0, 56.0 + top)
                 .w(268.0)
                 .padding(6.0)
                 .radius(12.0)
@@ -113,7 +113,7 @@ pub fn account_switcher_menu(s: &State, th: Th) -> El {
         )
 }
 
-pub fn send_from_menu(s: &State, th: Th) -> El {
+pub fn send_from_menu(s: &State, th: Th, top: f32) -> El {
     let cur_id = s.active_sending_account().map(|a| a.id.clone());
     let mut items = col().gap(2.0);
     for (idx, a) in s.status.accounts.iter().enumerate() {
@@ -165,7 +165,7 @@ pub fn send_from_menu(s: &State, th: Th) -> El {
     }
 
     let menu_x = (s.rail_width() + (s.win_w - s.rail_width()) * 0.5 - 320.0).max(s.rail_width() + 24.0);
-    let menu_y = if s.screen == Screen::Compose { 126.0 } else { 220.0 };
+    let menu_y = (if s.screen == Screen::Compose { 126.0 } else { 220.0 }) + top;
 
     el()
         .absolute(0.0, 0.0)
@@ -1313,7 +1313,7 @@ pub fn view_settings(s: &State, th: Th) -> El {
 
 /// Floating one-click / one-key (`Y`) OTP pill shown over ANY screen or account whenever a fresh
 /// verification code arrives across any connected mailbox.
-pub fn view_otp_banner(s: &State, th: Th) -> Option<El> {
+pub fn view_otp_banner(s: &State, th: Th, top: f32) -> Option<El> {
     let otp = s.active_otp()?.clone();
     let aink = s
         .find_account(&otp.account_id)
@@ -1408,7 +1408,7 @@ pub fn view_otp_banner(s: &State, th: Th) -> Option<El> {
     Some(
         col()
             .key("otp-floating-banner")
-            .absolute(bx, 16.0)
+            .absolute(bx, 16.0 + top)
             .w(bw)
             .px(14.0)
             .py(11.0)

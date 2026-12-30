@@ -19,7 +19,7 @@ mod views_overlays;
 mod views_reader;
 
 use client::{Client, Cmd};
-use rune::{AppSpec, Cx, El, Key, KeyEvent, Tx, Waker, el, row, text};
+use rune::{AppSpec, Cx, El, Key, KeyEvent, Tx, Waker, col, el, row, text};
 use state::{Dropdown, ReaderMode, Screen, SettingsTab, State, TILE_PT};
 use theme::{FONT_INTER, FONT_MONO, FONT_MONO_M, FONT_SERIF, FONT_SERIF_I, H, W, sans, theme};
 use views_overlays::{build_commands, run_command_action};
@@ -904,6 +904,10 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         config::ThemeMode::Dark => true,
     };
     let th = theme(dark);
+    // The row the window's own controls sit in (macOS traffic lights): the declared titlebar's
+    // height where Rune replaced the native one, 0 where the native frame stays (X11, KDE), so
+    // the band only takes space where the controls would otherwise overlap the UI.
+    let band_h = cx.chrome_insets().height;
     let main = match s.screen {
         Screen::Inbox => views_inbox::view_inbox(s, th),
         Screen::Thread => views_reader::view_thread(s, th),
@@ -916,7 +920,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         bg_layer = bg_layer.pixels_tile(px, [TILE_PT, TILE_PT]);
     }
 
-    let mut root = row()
+    let mut root = col()
         .w_full()
         .h_full()
         .fill(th.stock)
@@ -930,10 +934,18 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
             }
         })
         .child(bg_layer)
-        .child(views_inbox::rail(s, th))
-        .child(main);
+        // Own row for the traffic lights; drags the window like a native titlebar.
+        .child(row().w_full().h(band_h).window_drag())
+        .child(
+            row()
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .child(views_inbox::rail(s, th))
+                .child(main),
+        );
 
-    if let Some(otp_el) = views_overlays::view_otp_banner(s, th) {
+    if let Some(otp_el) = views_overlays::view_otp_banner(s, th, band_h) {
         root = root.child(otp_el);
     }
 
@@ -947,8 +959,8 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
 
     if let Some(dd) = s.dropdown {
         root = root.child(match dd {
-            Dropdown::AccountSwitcher => views_overlays::account_switcher_menu(s, th),
-            Dropdown::SendFrom => views_overlays::send_from_menu(s, th),
+            Dropdown::AccountSwitcher => views_overlays::account_switcher_menu(s, th, band_h),
+            Dropdown::SendFrom => views_overlays::send_from_menu(s, th, band_h),
         });
     }
 
@@ -1065,8 +1077,13 @@ fn snap_thread(s: &mut State, mode: config::ThemeMode) {
     }
 }
 
+/// Height of the top row reserved for the window's own controls (the macOS traffic lights).
+/// Rune centers the lights in this band and reports it through `Cx::chrome_insets`, which is
+/// what `view` reads to push the UI down; platforms that keep a native frame report 0.
+const TITLEBAR_H: f32 = 36.0;
+
 fn main() {
-    rune::run(AppSpec::<State> {
+    rune::App::new(AppSpec::<State> {
         fonts: &[FONT_INTER, FONT_MONO, FONT_MONO_M, FONT_SERIF, FONT_SERIF_I],
         families: ("Inter", "CommitMono"),
         setup: Some(setup),
@@ -1201,5 +1218,7 @@ fn main() {
             ("dropdown", |s| { s.dropdown = Some(Dropdown::AccountSwitcher); }),
         ],
         ..AppSpec::new("post", (W, H), State::default, view)
-    });
+    })
+    .titlebar(rune::Titlebar::new(TITLEBAR_H))
+    .run();
 }
