@@ -941,6 +941,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                 .w_full()
                 .grow(1.0)
                 .min_h(0.0)
+                .child(views_inbox::workspace_strip(s, th))
                 .child(views_inbox::rail(s, th))
                 .child(main),
         );

@@ -24,6 +24,9 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 pub const TILE_PT: f32 = 180.0;
+
+/// Width of the workspace strip on the far left (EML-35): one stamp button per account.
+pub const STRIP_W: f32 = 52.0;
 /// Single canonical HTML plate width shared by postd's pre-warmer, Peek, and Reader (0ms reuse!).
 pub const PLATE_W: u32 = 640;
 const MAX_ATTACHMENT_TOTAL: u64 = 24 * 1024 * 1024;
@@ -688,14 +691,18 @@ impl State {
         self.win_w < 1220.0
     }
 
+    /// The total width of the left chrome: the workspace strip (EML-35) plus the rail panel.
+    /// Everything that lays the main content out reads `win_w - rail_width()`, so the strip is
+    /// accounted for everywhere at once.
     pub fn rail_width(&self) -> f32 {
-        if self.win_w < 1050.0 {
+        let panel = if self.win_w < 1050.0 {
             188.0
         } else if self.win_w < 1300.0 {
             210.0
         } else {
             232.0
-        }
+        };
+        panel + STRIP_W
     }
 
     pub fn peek_width(&self) -> f32 {

@@ -102,7 +102,7 @@ pub fn account_switcher_menu(s: &State, th: Th, top: f32) -> El {
         .on_press(|st: &mut State| st.dropdown = None)
         .child(
             col()
-                .absolute(10.0, 56.0 + top)
+                .absolute(10.0 + crate::state::STRIP_W, 56.0 + top)
                 .w(268.0)
                 .padding(6.0)
                 .radius(12.0)

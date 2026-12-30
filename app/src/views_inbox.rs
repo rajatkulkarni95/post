@@ -20,6 +20,70 @@ use rune::{
     text_input,
 };
 
+/// EML-35: accounts as workspaces. A narrow strip on the far left — All inboxes plus one stamp
+/// button per account — instead of an account list below the mailbox actions. Click switches
+/// scope (the same thing keys 0-8 do); right-click opens the account's menu. Unread mail shows
+/// as a dot on the stamp.
+pub fn workspace_strip(s: &State, th: Th) -> El {
+    let mut strip = col()
+        .w(crate::state::STRIP_W)
+        .h_full()
+        .pt(GUT)
+        .pb(GUT)
+        .gap(6.0)
+        .items_center();
+
+    let btn_style = |on: bool| {
+        row()
+            .size(36.0, 36.0)
+            .radius(10.0)
+            .items_center()
+            .justify_center()
+            .fill(if on { th.ink.alpha(if th.dark { 0.12 } else { 0.08 }) } else { Color::TRANSPARENT })
+            .border(1.0, if on { th.ink.alpha(0.22) } else { Color::TRANSPARENT })
+            .hover_fill(th.wash)
+    };
+
+    let all_on = s.scope.is_none();
+    strip = strip
+        .child(
+            btn_style(all_on)
+                .on_press(|st: &mut State| st.set_scope(None))
+                .child(match s.stamp_tile(None, th.dark) {
+                    Some(px) => tile(px, 24.0),
+                    None => icon(ico!("tray"), 20.0, all_ink(th)),
+                }),
+        )
+        .child(el().w(24.0).h(1.0).fill(th.line));
+
+    for a in &s.status.accounts {
+        let on = s.scope.as_deref() == Some(a.id.as_str());
+        let aid = a.id.clone();
+        let aid_menu = a.id.clone();
+        let aink = acct_ink(a, th);
+        let mut b = btn_style(on)
+            .on_press(move |st: &mut State| {
+                if st.scope.as_deref() == Some(aid.as_str()) {
+                    st.set_scope(None);
+                } else {
+                    st.set_scope(Some(aid.clone()));
+                }
+            })
+            .on_secondary_press(move |st: &mut State, pt, _| {
+                st.open_about_menu(crate::menu::About::Account(aid_menu.clone()), (pt.x, pt.y));
+            })
+            .child(match s.stamp_tile(Some(&a.id), th.dark) {
+                Some(px) => tile(px, 24.0),
+                None => el().size(24.0, 24.0).radius(6.0).fill(aink),
+            });
+        if a.unread_count > 0 {
+            b = b.child(el().absolute(27.0, 1.0).size(8.0, 8.0).radius(4.0).fill(aink).border(1.5, th.stock));
+        }
+        strip = strip.child(b);
+    }
+    strip
+}
+
 pub fn rail(s: &State, th: Th) -> El {
     let scope_acct = s.scope_account();
     let scope_name = scope_acct.map(|a| a.label.as_str()).unwrap_or("All inboxes");
@@ -28,7 +92,8 @@ pub fn rail(s: &State, th: Th) -> El {
         .unwrap_or_else(|| format!("{} accounts", s.status.accounts.len()));
     let scope_ink = scope_acct.map(|a| acct_ink(a, th)).unwrap_or_else(|| all_ink(th));
     let quiet = if th.dark { th.ink2.alpha(0.85) } else { th.ink3 };
-    let rail_w = s.rail_width();
+    // rail_width() is the whole left chrome; the panel itself sits right of the workspace strip
+    let rail_w = s.rail_width() - crate::state::STRIP_W;
 
     let switcher = row()
         .key("acct-switcher")
@@ -120,71 +185,6 @@ pub fn rail(s: &State, th: Th) -> El {
             r.hover_fill(th.wash)
         }
     };
-
-    let mut accounts = col().gap(1.0);
-    for a in &s.status.accounts {
-        let on = s.scope.as_deref() == Some(a.id.as_str());
-        let aid = a.id.clone();
-        let aid_menu = a.id.clone();
-        let mut r = row()
-            .h(28.0)
-            .px(8.0)
-            .gap(10.0)
-            .radius(8.0)
-            .items_center()
-            .on_press(move |st: &mut State| {
-                if st.scope.as_deref() == Some(aid.as_str()) {
-                    st.set_scope(None);
-                } else {
-                    st.set_scope(Some(aid.clone()));
-                }
-            })
-            .on_secondary_press(move |st: &mut State, pt, _| {
-                st.open_about_menu(crate::menu::About::Account(aid_menu.clone()), (pt.x, pt.y));
-            })
-            .child(match s.stamp_tile(Some(&a.id), th.dark) {
-                Some(px) => tile(px, 16.0),
-                None => el().size(16.0, 16.0),
-            })
-            .child(
-                text(a.label.clone())
-                    .font(sans(13.0, if on { 600.0 } else { 450.0 }, 16.0))
-                    .color(if on { th.ink } else { th.ink2 })
-                    .grow(1.0)
-                    .truncate(),
-            );
-        if a.unread_count > 0 {
-            r = r.child(el().size(5.0, 5.0).radius(2.5).mr(-4.0).fill(quiet)).child(
-                text(format!("{}", a.unread_count))
-                    .font(num(12.0, 450.0, 16.0))
-                    .color(quiet),
-            );
-        }
-        accounts = accounts.child(if on {
-            r.fill(th.ink.alpha(if th.dark { 0.09 } else { 0.07 }))
-        } else {
-            r.hover_fill(th.wash)
-        });
-        // An account that has stopped syncing says so under its name, in the app's own voice.
-        if let Some((since, _)) = a.sync_trouble(now_unix()) {
-            accounts = accounts.child(
-                row()
-                    .h(20.0)
-                    .pl(34.0)
-                    .pr(8.0)
-                    .radius(6.0)
-                    .items_center()
-                    .hover_fill(th.wash)
-                    .on_press(|st: &mut State| {
-                        st.dropdown = None;
-                        st.settings_tab = crate::state::SettingsTab::Accounts;
-                        st.settings_row = 0;
-                        st.screen = Screen::Settings;
-                    })
-                    .child(text(since).font(serif_i(12.5, 400.0, 16.0)).color(th.ink).truncate()),
-            );
-        }
-    }
 
     let total_synced: i64 = s.status.accounts.iter().map(|a| a.synced_messages).sum();
     let total_remote: i64 = s.status.accounts.iter().map(|a| a.remote_total).sum();
@@ -337,9 +337,6 @@ pub fn rail(s: &State, th: Th) -> El {
                 .child(nav(ico!("warning-octagon"), "Spam", "spam", 0))
                 .child(nav(ico!("trash"), "Trash", "trash", 0)),
         )
-        .child(el().h(16.0))
-        .child(text("Accounts").font(sans(11.5, 500.0, 14.0)).color(quiet).pl(8.0).pb(5.0))
-        .child(accounts)
         .child(el().grow(1.0))
         .child(status_strip)
         .child(el().h(6.0))
