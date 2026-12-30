@@ -732,8 +732,10 @@ impl State {
 
         for dark in [false, true] {
             let th = theme::theme(dark);
-            let (f_tint, f_print) = if dark { (0.115, 0.20) } else { (0.125, 0.38) };
-            let (p_tint, p_print) = if dark { (0.13, 0.26) } else { (0.11, 0.34) };
+            // EML-37: keep the lining present but quiet — roughly half the pattern's former
+            // strength, a lighter flat wash, so mail stays the loudest thing on screen.
+            let (f_tint, f_print) = if dark { (0.07, 0.10) } else { (0.08, 0.17) };
+            let (p_tint, p_print) = if dark { (0.08, 0.13) } else { (0.07, 0.15) };
 
             for maybe in &accts {
                 let key = (maybe.as_ref().map(|a| a.id.clone()), dark);

@@ -177,7 +177,7 @@ pub fn render(l: &Lining, w: f32, h: f32, scale: f32, mask: impl Fn(f32, f32) ->
             let t = (l.tint * m_tint + cov * l.print * m_print).clamp(0.0, 1.0);
             let c = l.stock.mix(l.ink, t);
             // paper tooth: a little luminance grain so flat areas never look digital
-            let g = (hash2(px as i32, py as i32) - 0.5) * 0.010;
+            let g = (hash2(px as i32, py as i32) - 0.5) * 0.006;
             let i = ((py * pw + px) * 4) as usize;
             out[i] = ((srgb_encode(c.r) + g).clamp(0.0, 1.0) * 255.0 + 0.5) as u8;
             out[i + 1] = ((srgb_encode(c.g) + g).clamp(0.0, 1.0) * 255.0 + 0.5) as u8;
