@@ -9,6 +9,9 @@ pub enum ThemeMode {
     System,
     Light,
     Dark,
+    /// Derived from the two custom colors below (EML-38): base stock + accent ink,
+    /// with contrast logic keeping every text role readable.
+    Custom,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -83,6 +86,10 @@ pub struct Prefs {
     /// Force reduced motion (travel jumps, brief fades) regardless of the system setting.
     /// Off follows the host's reduce-motion preference (macOS Accessibility > Display).
     pub reduce_motion: bool,
+    /// Custom theme (ThemeMode::Custom): the window stock color, as #rrggbb.
+    pub custom_base: String,
+    /// Custom theme: the accent the text ink derives from, as #rrggbb.
+    pub custom_accent: String,
 }
 
 impl Default for Prefs {
@@ -103,6 +110,8 @@ impl Default for Prefs {
             hide_nsfw: false,
             load_remote_images: true,
             reduce_motion: false,
+            custom_base: "#1A1B26".into(),
+            custom_accent: "#7AA2F7".into(),
         }
     }
 }

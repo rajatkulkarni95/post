@@ -30,6 +30,65 @@ pub fn hex(s: &str) -> Color {
     rune::color::hex(s).unwrap_or(Color::WHITE)
 }
 
+/// Preset base (stock) colors for the custom theme picker in Settings.
+pub const CUSTOM_BASES: &[&str] = &[
+    "#1A1B26", "#0E0D0C", "#101B14", "#1F1420", "#0F1B2A", "#2A1A12", "#F5F5F3", "#F3EDE4",
+];
+
+/// Preset accent colors the custom theme's ink derives from.
+pub const CUSTOM_ACCENTS: &[&str] = &[
+    "#7AA2F7", "#E8EAF0", "#F7768E", "#9ECE6A", "#E0AF68", "#BB9AF7", "#FF9E64", "#17181C",
+];
+
+/// WCAG contrast ratio between two opaque colors: 1 (identical) to 21 (black on white).
+pub fn contrast(a: Color, b: Color) -> f32 {
+    let (la, lb) = (a.luminance(), b.luminance());
+    let (hi, lo) = if la > lb { (la, lb) } else { (lb, la) };
+    (hi + 0.05) / (lo + 0.05)
+}
+
+/// Walk `c` toward `target` in linear light until its contrast against `bg` reaches `want`.
+fn ensure_contrast(c: Color, bg: Color, target: Color, want: f32) -> Color {
+    let mut out = c;
+    for _ in 0..24 {
+        if contrast(out, bg) >= want {
+            break;
+        }
+        out = out.mix(target, 0.08);
+    }
+    out
+}
+
+/// A full theme derived from two colors: `base` (the window stock) and `accent` (the ink the
+/// words read in). The contrast logic keeps every text role readable on the stock it sits on:
+/// primary ink is walked to >= 7:1 (WCAG AAA), secondary to >= 4.5:1 (AA), tertiary to >= 3:1,
+/// each toward white on a dark base and toward black on a light one. Panels lift off the stock
+/// the way the built-in themes do, and hairlines/washes stay alphas of the ink.
+pub fn derive(base: Color, accent: Color) -> Th {
+    let dark = base.luminance() < 0.18;
+    let (white, black) = (hex("#FFFFFF"), hex("#000000"));
+    let toward = if dark { white } else { black };
+    let stock = base;
+    let sheet = stock.mix(white, if dark { 0.08 } else { 0.55 });
+    let ink = ensure_contrast(accent, stock, toward, 7.0);
+    let ink2 = ensure_contrast(ink.mix(stock, 0.30), stock, ink, 4.5);
+    let ink3 = ensure_contrast(ink.mix(stock, 0.52), stock, ink, 3.0);
+    let ink4 = ink.mix(stock, 0.70);
+    Th {
+        dark,
+        stock,
+        sheet,
+        ink,
+        ink2,
+        ink3,
+        ink4,
+        line: ink.alpha(if dark { 0.07 } else { 0.075 }),
+        edge: ink.alpha(if dark { 0.09 } else { 0.10 }),
+        wash: ink.alpha(if dark { 0.05 } else { 0.04 }),
+        shadow: if dark { Color::BLACK } else { hex("#1B2030") },
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct Th {
     pub dark: bool,

@@ -21,7 +21,7 @@ mod views_reader;
 use client::{Client, Cmd};
 use rune::{AppSpec, Cx, El, Key, KeyEvent, Tx, Waker, col, el, row, text};
 use state::{Dropdown, ReaderMode, Screen, SettingsTab, State, TILE_PT};
-use theme::{FONT_INTER, FONT_MONO, FONT_MONO_M, FONT_SERIF, FONT_SERIF_I, H, W, sans, theme};
+use theme::{FONT_INTER, FONT_MONO, FONT_MONO_M, FONT_SERIF, FONT_SERIF_I, H, W, sans};
 use views_overlays::{build_commands, run_command_action};
 
 fn setup(s: &mut State, waker: Waker) {
@@ -898,12 +898,7 @@ fn on_key_default(s: &mut State, ev: &KeyEvent, tx: &mut Tx) -> bool {
 }
 
 fn view(s: &State, cx: &mut Cx<State>) -> El {
-    let dark = match s.prefs.theme {
-        config::ThemeMode::System => cx.system_dark(),
-        config::ThemeMode::Light => false,
-        config::ThemeMode::Dark => true,
-    };
-    let th = theme(dark);
+    let th = s.resolved_theme(cx.system_dark());
     // Force reduced motion when the setting asks for it; off leaves the host's own
     // reduce-motion preference (macOS Accessibility) in charge.
     if s.prefs.reduce_motion {

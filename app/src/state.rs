@@ -654,7 +654,33 @@ impl State {
             ThemeMode::System => self.system_dark,
             ThemeMode::Light => false,
             ThemeMode::Dark => true,
+            ThemeMode::Custom => self.resolved_theme(self.system_dark).dark,
         }
+    }
+
+    /// The theme to draw with: built-ins by name, or the two custom colors run through the
+    /// contrast logic (EML-38).
+    pub fn resolved_theme(&self, system_dark: bool) -> crate::theme::Th {
+        match self.prefs.theme {
+            ThemeMode::System => crate::theme::theme(system_dark),
+            ThemeMode::Light => crate::theme::theme(false),
+            ThemeMode::Dark => crate::theme::theme(true),
+            ThemeMode::Custom => crate::theme::derive(
+                crate::theme::hex(&self.prefs.custom_base),
+                crate::theme::hex(&self.prefs.custom_accent),
+            ),
+        }
+    }
+
+    /// Pick the custom theme's two colors; tiles rebuild so the lining follows the new stock.
+    pub fn set_custom_colors(&mut self, base: &str, accent: &str) {
+        self.prefs.custom_base = base.to_string();
+        self.prefs.custom_accent = accent.to_string();
+        self.prefs.theme = ThemeMode::Custom;
+        self.prefs.save();
+        self.frame_tiles.clear();
+        self.pocket_tiles.clear();
+        self.stamp_tiles.clear();
     }
 
     #[allow(dead_code)]
@@ -730,8 +756,17 @@ impl State {
             .chain(self.status.accounts.iter().cloned().map(Some))
             .collect();
 
-        for dark in [false, true] {
-            let th = theme::theme(dark);
+        // Built-in modes keep both variants prebuilt (switching is 0ms); a custom theme has
+        // one effective variant, derived from its two colors.
+        let variants: Vec<(bool, theme::Th)> = match self.prefs.theme {
+            ThemeMode::Custom => {
+                let th = self.resolved_theme(self.system_dark);
+                vec![(th.dark, th)]
+            }
+            _ => vec![(false, theme::theme(false)), (true, theme::theme(true))],
+        };
+
+        for (dark, th) in variants {
             // EML-37: keep the lining present but quiet — roughly half the pattern's former
             // strength, a lighter flat wash, so mail stays the loudest thing on screen.
             let (f_tint, f_print) = if dark { (0.07, 0.10) } else { (0.08, 0.17) };
@@ -1238,7 +1273,10 @@ impl State {
 
     pub fn settings_row_count(&self) -> usize {
         match self.settings_tab {
-            SettingsTab::Appearance => 8,
+            // the two custom-color rows exist only while the custom theme is on
+            SettingsTab::Appearance => {
+                if matches!(self.prefs.theme, ThemeMode::Custom) { 10 } else { 8 }
+            }
             SettingsTab::Accounts => 1,
             SettingsTab::Shortcuts => 0,
             _ => self.settings_rows().len(),
@@ -1252,7 +1290,7 @@ impl State {
         match self.settings_tab {
             SettingsTab::Appearance => match self.settings_row {
                 0 => {
-                    let all = [ThemeMode::System, ThemeMode::Light, ThemeMode::Dark];
+                    let all = [ThemeMode::System, ThemeMode::Light, ThemeMode::Dark, ThemeMode::Custom];
                     let cur = all.iter().position(|t| *t == self.prefs.theme).unwrap_or(0);
                     self.set_theme(all[step_choice(cur, all.len(), step)]);
                 }
@@ -1297,6 +1335,22 @@ impl State {
                     if want != self.prefs.reduce_motion {
                         self.set_reduce_motion(want);
                     }
+                }
+                8 => {
+                    // custom theme base: step through the preset stocks
+                    let all = crate::theme::CUSTOM_BASES;
+                    let cur = all.iter().position(|c| *c == self.prefs.custom_base).unwrap_or(0);
+                    let next = all[step_choice(cur, all.len(), step)];
+                    let accent = self.prefs.custom_accent.clone();
+                    self.set_custom_colors(next, &accent);
+                }
+                9 => {
+                    // custom theme accent: step through the preset inks
+                    let all = crate::theme::CUSTOM_ACCENTS;
+                    let cur = all.iter().position(|c| *c == self.prefs.custom_accent).unwrap_or(0);
+                    let next = all[step_choice(cur, all.len(), step)];
+                    let base = self.prefs.custom_base.clone();
+                    self.set_custom_colors(&base, next);
                 }
                 _ => {}
             },
@@ -1935,6 +1989,7 @@ impl State {
             ThemeMode::System => "Theme: System",
             ThemeMode::Light => "Theme: Light",
             ThemeMode::Dark => "Theme: Dark",
+            ThemeMode::Custom => "Theme: Custom",
         };
         self.show_toast(label, 1.5);
     }
@@ -1944,6 +1999,8 @@ impl State {
             ThemeMode::System => if self.system_dark { ThemeMode::Light } else { ThemeMode::Dark },
             ThemeMode::Light => ThemeMode::Dark,
             ThemeMode::Dark => ThemeMode::Light,
+            // the t key cycles the built-ins; Custom is picked in Settings
+            ThemeMode::Custom => ThemeMode::System,
         };
         self.set_theme(next);
     }

@@ -876,7 +876,8 @@ pub fn view_settings(s: &State, th: Th) -> El {
                 .fill(th.ink.alpha(if th.dark { 0.07 } else { 0.05 }))
                 .child(seg_btn("System", s.prefs.theme == ThemeMode::System, Box::new(|st| st.set_theme(ThemeMode::System))))
                 .child(seg_btn("Light", s.prefs.theme == ThemeMode::Light, Box::new(|st| st.set_theme(ThemeMode::Light))))
-                .child(seg_btn("Dark", s.prefs.theme == ThemeMode::Dark, Box::new(|st| st.set_theme(ThemeMode::Dark))));
+                .child(seg_btn("Dark", s.prefs.theme == ThemeMode::Dark, Box::new(|st| st.set_theme(ThemeMode::Dark))))
+                .child(seg_btn("Custom", s.prefs.theme == ThemeMode::Custom, Box::new(|st| st.set_theme(ThemeMode::Custom))));
 
             let view_seg = row()
                 .padding(3.0)
@@ -948,7 +949,35 @@ pub fn view_settings(s: &State, th: Th) -> El {
                     .color(th.ink2),
                 );
 
-            col()
+            // EML-38: two colors in, a full readable theme out. Base sets the stock, accent
+            // seeds the ink; contrast logic walks every text role to a readable ratio.
+            let swatches = |row_idx: usize, title: &'static str, desc: &'static str, presets: &'static [&'static str], current: String, is_base: bool| {
+                let mut strip = row().gap(6.0).items_center();
+                for preset in presets {
+                    let on = *preset == current;
+                    let base = *preset;
+                    let accent = s.prefs.custom_accent.clone();
+                    let base_cur = s.prefs.custom_base.clone();
+                    strip = strip.child(
+                        el()
+                            .size(22.0, 22.0)
+                            .radius(6.0)
+                            .fill(crate::theme::hex(preset))
+                            .border(if on { 2.0 } else { 1.0 }, if on { th.ink } else { th.edge })
+                            .hover_fill(crate::theme::hex(preset).mix(th.ink, 0.15))
+                            .on_press(move |st: &mut State| {
+                                if is_base {
+                                    st.set_custom_colors(base, &accent);
+                                } else {
+                                    st.set_custom_colors(&base_cur, base);
+                                }
+                            }),
+                    );
+                }
+                setting_row(row_idx, title, desc, strip)
+            };
+
+            let mut appearance = col()
                 .max_w(680.0)
                 .child(text("Appearance").font(serif(26.0, 500.0, 32.0)).color(th.ink).pb(8.0))
                 .child(setting_row(0, "Theme", "Cool enamel light, warm charcoal tweed dark, or follow system", theme_seg))
@@ -973,7 +1002,14 @@ pub fn view_settings(s: &State, th: Th) -> El {
                     "Motion",
                     "Full animations, or reduced: travel jumps and brief fades. Off follows the system's reduce-motion setting",
                     motion_seg,
-                ))
+                ));
+
+            if matches!(s.prefs.theme, ThemeMode::Custom) {
+                appearance = appearance
+                    .child(swatches(8, "Custom base", "The window stock color; light or dark is derived from it", crate::theme::CUSTOM_BASES, s.prefs.custom_base.clone(), true))
+                    .child(swatches(9, "Custom accent", "Seeds the text ink; contrast logic walks it to a readable ratio on the base", crate::theme::CUSTOM_ACCENTS, s.prefs.custom_accent.clone(), false));
+            }
+            appearance
         }
         SettingsTab::Accounts => {
             let mut list = col()
