@@ -978,7 +978,7 @@ pub fn view_settings(s: &State, th: Th) -> El {
             };
 
             let mut appearance = col()
-                .max_w(680.0)
+                .max_w(560.0)
                 .child(text("Appearance").font(serif(26.0, 500.0, 32.0)).color(th.ink).pb(8.0))
                 .child(setting_row(0, "Theme", "Cool enamel light, warm charcoal tweed dark, or follow system", theme_seg))
                 .child(setting_row(1, "Default message view", "Render HTML emails in-app via Blitz by default, or clean Source Serif 4", view_seg))
@@ -1013,7 +1013,7 @@ pub fn view_settings(s: &State, th: Th) -> El {
         }
         SettingsTab::Accounts => {
             let mut list = col()
-                .max_w(680.0)
+                .max_w(560.0)
                 .child(
                     row()
                         .items_center()
@@ -1350,7 +1350,7 @@ pub fn view_settings(s: &State, th: Th) -> El {
                         .grow(1.0)
                         .min_w(0.0)
                         .padding(28.0)
-                        .child(body)
+                        .child(row().w_full().justify_center().child(body))
                         .scroll(ScrollSpec::default())
                         .min_h(0.0),
                 ),
