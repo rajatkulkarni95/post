@@ -1236,7 +1236,7 @@ impl State {
 
     pub fn settings_row_count(&self) -> usize {
         match self.settings_tab {
-            SettingsTab::Appearance => 7,
+            SettingsTab::Appearance => 8,
             SettingsTab::Accounts => 1,
             SettingsTab::Shortcuts => 0,
             _ => self.settings_rows().len(),
@@ -1287,6 +1287,13 @@ impl State {
                     let want = step_choice(if self.prefs.hide_nsfw { 1 } else { 0 }, 2, step) == 1;
                     if want != self.prefs.hide_nsfw {
                         self.set_hide_nsfw(want);
+                    }
+                }
+                7 => {
+                    // full is the first choice, reduced the second
+                    let want = step_choice(if self.prefs.reduce_motion { 1 } else { 0 }, 2, step) == 1;
+                    if want != self.prefs.reduce_motion {
+                        self.set_reduce_motion(want);
                     }
                 }
                 _ => {}
@@ -1962,6 +1969,12 @@ impl State {
         self.plate_cache.clear();
         self.plate_inflight.clear();
         self.request_plate_for_active();
+    }
+
+    /// Force reduced motion on, or follow the system's reduce-motion preference again.
+    pub fn set_reduce_motion(&mut self, on: bool) {
+        self.prefs.reduce_motion = on;
+        self.prefs.save();
     }
 
     pub fn toggle_peek(&mut self) {

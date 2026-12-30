@@ -80,6 +80,9 @@ pub struct Prefs {
     pub hide_nsfw: bool,
     /// Fetch remote HTTP(S) images in HTML emails (default on). Turn off to block tracking pixels.
     pub load_remote_images: bool,
+    /// Force reduced motion (travel jumps, brief fades) regardless of the system setting.
+    /// Off follows the host's reduce-motion preference (macOS Accessibility > Display).
+    pub reduce_motion: bool,
 }
 
 impl Default for Prefs {
@@ -99,6 +102,7 @@ impl Default for Prefs {
             keys: Default::default(),
             hide_nsfw: false,
             load_remote_images: true,
+            reduce_motion: false,
         }
     }
 }

@@ -918,6 +918,14 @@ pub fn view_settings(s: &State, th: Th) -> El {
                 .child(seg_btn("Shown", !s.prefs.hide_nsfw, Box::new(|st| st.set_hide_nsfw(false))))
                 .child(seg_btn("Hidden", s.prefs.hide_nsfw, Box::new(|st| st.set_hide_nsfw(true))));
 
+            let motion_seg = row()
+                .padding(3.0)
+                .gap(2.0)
+                .radius(9.0)
+                .fill(th.ink.alpha(if th.dark { 0.07 } else { 0.05 }))
+                .child(seg_btn("Full", !s.prefs.reduce_motion, Box::new(|st| st.set_reduce_motion(false))))
+                .child(seg_btn("Reduced", s.prefs.reduce_motion, Box::new(|st| st.set_reduce_motion(true))));
+
             let reset_widths = row()
                 .h(28.0)
                 .px(10.0)
@@ -959,6 +967,12 @@ pub fn view_settings(s: &State, th: Th) -> El {
                     "NSFW mail",
                     "Out of every list, search and notification until Shift H; again puts it away",
                     nsfw_seg,
+                ))
+                .child(setting_row(
+                    7,
+                    "Motion",
+                    "Full animations, or reduced: travel jumps and brief fades. Off follows the system's reduce-motion setting",
+                    motion_seg,
                 ))
         }
         SettingsTab::Accounts => {

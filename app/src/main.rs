@@ -904,6 +904,11 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         config::ThemeMode::Dark => true,
     };
     let th = theme(dark);
+    // Force reduced motion when the setting asks for it; off leaves the host's own
+    // reduce-motion preference (macOS Accessibility) in charge.
+    if s.prefs.reduce_motion {
+        cx.reduced_motion(true);
+    }
     // The row the window's own controls sit in (macOS traffic lights): the declared titlebar's
     // height where Rune replaced the native one, 0 where the native frame stays (X11, KDE), so
     // the band only takes space where the controls would otherwise overlap the UI.
