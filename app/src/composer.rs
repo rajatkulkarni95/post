@@ -95,7 +95,7 @@ pub fn format_strip(draft: &ComposerDraft, is_reply: bool, th: Th, aink: Color) 
         .child(block_btn("Code", Block::Code, true))
         .child(el().grow(1.0))
         .child(
-            text("Ctrl B bold · I italic · U underline · E code · L link")
+            text(format!("{} B bold · I italic · U underline · E code · L link", crate::keys::mod_word()))
                 .font(sans(11.0, 400.0, 14.0))
                 .color(th.ink3),
         )
@@ -760,7 +760,7 @@ pub fn composer_footer(
                             .radius(5.0)
                             .items_center()
                             .fill(th.sheet.alpha(0.16))
-                            .child(text("Ctrl Enter").font(mono(10.0, 500.0, 14.0)).color(th.sheet.alpha(0.85))),
+                            .child(text(crate::keys::show_key("Ctrl Enter")).font(mono(10.0, 500.0, 14.0)).color(th.sheet.alpha(0.85))),
                     ),
             )
             .child(el().w(1.0).h(16.0).fill(th.sheet.alpha(0.22)))

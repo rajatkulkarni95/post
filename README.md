@@ -44,8 +44,8 @@ Press `?` anywhere for the full sheet, or `,` to remap!
 | `e` / `u` | archive / undo |
 | `s` / `m` / `*` | snooze / read / star |
 | `r` / `a` / `w` / `c` | reply / reply all / forward / compose |
-| `Ctrl+Enter` | send (5s undo; `+Shift` to schedule) |
-| `/` / `Ctrl+K` | live search / command bar |
+| `⌘+Enter` (Ctrl on Linux/Windows) | send (5s undo; `+Shift` to schedule) |
+| `/` / `⌘+K` (Ctrl+K off macOS) | live search / command bar |
 | `g` then `i n w s d t a r p x` | jump mailbox (`g n` for Needs you) |
 | `0` / `1`–`8` | all inboxes / one account |
 | `p` / `q` / `y` / `t` | HTML or plain / files / copy OTP / theme |

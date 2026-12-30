@@ -792,7 +792,7 @@ fn keycap_plain(label: &str, th: Th) -> El {
         .border(1.0, bd)
         .items_center()
         .justify_center()
-        .child(text(label.to_string()).font(mono(10.5, 500.0, 14.0)).color(th.ink2).nowrap())
+        .child(text(crate::keys::show_key(label)).font(mono(10.5, 500.0, 14.0)).color(th.ink2).nowrap())
 }
 
 // ───────────────────────────────────────────────────────────── Settings screen

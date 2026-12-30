@@ -304,6 +304,19 @@ pub fn help_lines(here: Place, fit: usize, ncols: usize) -> usize {
         .unwrap_or(0)
 }
 
+/// The primary shortcut modifier as it reads on this platform: ⌘ on macOS, Ctrl elsewhere.
+/// Rune reports the primary modifier as `Mods::cmd` everywhere, so the shortcuts themselves
+/// already answer to either key; only the words on keycaps and in tooltips change.
+pub fn mod_word() -> &'static str {
+    if cfg!(target_os = "macos") { "⌘" } else { "Ctrl" }
+}
+
+/// Key words as they should be shown on this platform: the primary modifier named for it.
+/// No-op off macOS, where the table's own words are already right.
+pub fn show_key(words: &str) -> String {
+    if cfg!(target_os = "macos") { words.replace("Ctrl", "⌘") } else { words.to_string() }
+}
+
 /// A typed key as its keycap reads: `j` is "J", `J` is "Shift J", `*` is "*".
 pub fn cap(typed: &str) -> String {
     let mut ch = typed.chars();
@@ -374,9 +387,9 @@ pub fn publish(remap: &HashMap<String, String>) {
 }
 
 /// The text a keycap should show for a label written with default keys. "J/K" style pairs are
-/// translated piece by piece.
+/// translated piece by piece, then the primary modifier is named for this platform (⌘ on macOS).
 pub fn shown(label: &str) -> String {
-    CAPS.with(|c| {
+    let resolved = CAPS.with(|c| {
         let c = c.borrow();
         if c.is_empty() {
             return label.to_string();
@@ -388,7 +401,8 @@ pub fn shown(label: &str) -> String {
             return label.split('/').map(|p| c.get(p.trim()).cloned().unwrap_or_else(|| p.to_string())).collect::<Vec<_>>().join("/");
         }
         label.to_string()
-    })
+    });
+    show_key(&resolved)
 }
 
 #[cfg(test)]

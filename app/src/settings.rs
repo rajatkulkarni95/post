@@ -376,8 +376,8 @@ fn title(label: &'static str, th: Th) -> El {
     text(label).font(serif(26.0, 500.0, 32.0)).color(th.ink).pb(8.0)
 }
 
-fn lead(words: &'static str, th: Th) -> El {
-    text(words).font(sans(12.5, 400.0, 17.0)).color(th.ink3).pb(8.0).wrap()
+fn lead(words: &str, th: Th) -> El {
+    text(words.to_string()).font(sans(12.5, 400.0, 17.0)).color(th.ink3).pb(8.0).wrap()
 }
 
 /// A run of rows gets a name in the app's own italic, as the Shortcuts page names its places.
@@ -501,7 +501,7 @@ pub fn view_signatures(s: &State, th: Th) -> El {
     let mut c = col()
         .max_w(MEASURE)
         .child(title("Signatures", th))
-        .child(lead("A signature goes under what you write, as its own block: you see it before sending, and Ctrl Shift S leaves it off one message.", th));
+        .child(lead(&format!("A signature goes under what you write, as its own block: you see it before sending, and {} Shift S leaves it off one message.", crate::keys::mod_word()), th));
 
     for (i, a) in s.status.accounts.iter().enumerate() {
         let aink = acct_ink(a, th);

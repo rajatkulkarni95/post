@@ -629,7 +629,7 @@ pub fn plate_context_menu_overlay(s: &State, th: Th) -> Option<El> {
             .child(icon(svg, 14.0, th.ink2))
             .child(text(label).font(sans(12.5, 450.0, 16.0)).color(th.ink).grow(1.0));
         if !shortcut.is_empty() {
-            r = r.child(text(shortcut).font(mono(10.5, 400.0, 14.0)).color(th.ink3));
+            r = r.child(text(crate::keys::show_key(shortcut)).font(mono(10.5, 400.0, 14.0)).color(th.ink3));
         }
         r
     };
