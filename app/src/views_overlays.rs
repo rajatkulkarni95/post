@@ -856,9 +856,12 @@ pub fn view_settings(s: &State, th: Th) -> El {
             .child(
                 col()
                     .grow(1.0)
+                    // cap the text column so long descriptions wrap to two lines instead of
+                    // stretching the row out under the control
+                    .max_w(330.0)
                     .gap(2.0)
                     .child(text(title).font(sans(13.5, if focused { 600.0 } else { 500.0 }, 18.0)).color(th.ink))
-                    .child(text(desc).font(sans(12.0, 400.0, 16.0)).color(th.ink3)),
+                    .child(text(desc).font(sans(12.0, 400.0, 16.0)).color(th.ink3).wrap()),
             )
             .child(control);
         if focused {
