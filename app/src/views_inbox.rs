@@ -31,7 +31,8 @@ pub fn workspace_strip(s: &State, th: Th) -> El {
         .pt(GUT)
         .pb(GUT)
         .gap(6.0)
-        .items_center();
+        // stamps hug the rail side so the strip and the panel read as one sidebar
+        .items_end();
 
     let btn_style = |on: bool| {
         row()
@@ -345,7 +346,8 @@ pub fn rail(s: &State, th: Th) -> El {
         .child(cmd_btn)
         .child(settings_btn);
 
-    col().w(rail_w).h_full().pt(GUT).pb(GUT).pl(GUT).pr(GUT).child(rail_panel)
+    // left gutter tightened (EML-35 follow-up): the panel sits close to the workspace strip
+    col().w(rail_w).h_full().pt(GUT).pb(GUT).pl(4.0).pr(GUT).child(rail_panel)
 }
 
 fn mail_row(s: &State, th: Th, item: &ThreadSummary, sel: bool, compact_w: bool) -> El {

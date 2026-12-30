@@ -26,7 +26,8 @@ use std::rc::Rc;
 pub const TILE_PT: f32 = 180.0;
 
 /// Width of the workspace strip on the far left (EML-35): one stamp button per account.
-pub const STRIP_W: f32 = 52.0;
+/// Kept tight so the stamps sit close to the rail panel beside them.
+pub const STRIP_W: f32 = 44.0;
 /// Single canonical HTML plate width shared by postd's pre-warmer, Peek, and Reader (0ms reuse!).
 pub const PLATE_W: u32 = 640;
 const MAX_ATTACHMENT_TOTAL: u64 = 24 * 1024 * 1024;
